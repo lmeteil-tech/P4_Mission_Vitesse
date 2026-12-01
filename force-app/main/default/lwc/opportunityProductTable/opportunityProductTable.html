@@ -1,0 +1,26 @@
+<template>
+    <lightning-card title={labels.tableName}>
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={errorMessage}>
+                <p class="slds-text-color_error slds-m-bottom_small">{errorMessage}</p>
+            </template>
+
+            <template lwc:if={hasStockError}>
+                <div class="slds-theme_warning slds-p-around_small slds-m-bottom_small" style="white-space: pre-line;">{labels.stockError}</div>
+            </template>
+
+            <template lwc:if={hasRows}>
+                <lightning-datatable
+                    key-field="id"
+                    data={rows}
+                    columns={columns}
+                    hide-checkbox-column
+                    onrowaction={handleRowAction}>
+                </lightning-datatable>
+            </template>
+            <template lwc:elseif={isEmpty}>
+                <p style="white-space: pre-line;">{labels.zeroLine}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

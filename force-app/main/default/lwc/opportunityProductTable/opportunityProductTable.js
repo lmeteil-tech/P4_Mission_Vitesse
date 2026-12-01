@@ -1,0 +1,122 @@
+import { LightningElement, api, wire } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
+import { getRecord } from 'lightning/uiRecordApi';
+import AMOUNT_FIELD from '@salesforce/schema/Opportunity.Amount';
+import getOpportunityProducts from '@salesforce/apex/OpportunityProductController.getOpportunityProducts';
+
+import TABLE_NAME from '@salesforce/label/c.LWC_OppProducts_Table_Name';
+import COL_PRODUCT_NAME from '@salesforce/label/c.OppProducts_Col_ProductName';
+import COL_QUANTITY from '@salesforce/label/c.OppProducts_Col_ProductQuantity';
+import COL_QUANTITY_STOCK from '@salesforce/label/c.OppProducts_Col_QuantityStock';
+import COL_UNIT_PRICE from '@salesforce/label/c.OppProducts_Col_UnitPrice';
+import COL_TOTAL_PRICE from '@salesforce/label/c.OppProducts_Col_TotalPrice';
+import BTN_SEE_PRODUCT from '@salesforce/label/c.OppProducts_Bouton_See_Product';
+import MSG_STOCK_ERROR from '@salesforce/label/c.OppProducts_Message_stock_error';
+import MSG_ZERO_LINE from '@salesforce/label/c.OppProducts_Message_zero_line';
+
+const STOCK_ERROR_CLASS = 'slds-text-color_error slds-text-title_bold';
+
+const COLUMNS = [
+    { label: COL_PRODUCT_NAME, fieldName: 'productName' },
+    {
+        label: COL_QUANTITY,
+        fieldName: 'quantity',
+        type: 'number',
+        cellAttributes: { class: { fieldName: 'stockClass' } }
+    },
+    {
+        label: COL_QUANTITY_STOCK,
+        fieldName: 'quantityInStock',
+        type: 'number',
+        cellAttributes: { class: { fieldName: 'stockClass' } }
+    },
+    { label: COL_UNIT_PRICE, fieldName: 'unitPrice', type: 'currency' },
+    { label: COL_TOTAL_PRICE, fieldName: 'totalPrice', type: 'currency' },
+    {
+        type: 'button',
+        typeAttributes: {
+            label: BTN_SEE_PRODUCT,
+            name: 'seeProduct',
+            variant: 'neutral'
+        }
+    }
+];
+
+export default class OpportunityProductTable extends NavigationMixin(LightningElement) {
+    @api recordId;
+
+    columns = COLUMNS;
+    rows = [];
+    errorMessage;
+
+    labels = {
+        tableName: TABLE_NAME,
+        stockError: MSG_STOCK_ERROR,
+        zeroLine: MSG_ZERO_LINE
+    };
+
+    // Le champ Amount est recalculé quand une ligne de produit change :
+    // chaque émission du wire déclenche un rechargement des lignes.
+    @wire(getRecord, { recordId: '$recordId', fields: [AMOUNT_FIELD] })
+    wiredOpportunity({ data, error }) {
+        if (data) {
+            this.loadProducts();
+        } else if (error) {
+            this.handleError(error);
+        }
+    }
+
+    async loadProducts() {
+        try {
+            const lines = await getOpportunityProducts({ opportunityId: this.recordId });
+            this.rows = lines.map((line) => {
+                const quantityInStock = line.Product2?.QuantityInStock__c;
+                const hasStockIssue = line.Quantity > quantityInStock;
+                return {
+                    id: line.Id,
+                    productId: line.Product2Id,
+                    productName: line.Product2?.Name,
+                    quantity: line.Quantity,
+                    quantityInStock,
+                    unitPrice: line.UnitPrice,
+                    totalPrice: line.TotalPrice,
+                    hasStockIssue,
+                    stockClass: hasStockIssue ? STOCK_ERROR_CLASS : ''
+                };
+            });
+            this.errorMessage = undefined;
+        } catch (error) {
+            this.handleError(error);
+        }
+    }
+
+    handleRowAction(event) {
+        if (event.detail.action.name === 'seeProduct') {
+            this[NavigationMixin.Navigate]({
+                type: 'standard__recordPage',
+                attributes: {
+                    recordId: event.detail.row.productId,
+                    objectApiName: 'Product2',
+                    actionName: 'view'
+                }
+            });
+        }
+    }
+
+    handleError(error) {
+        this.rows = [];
+        this.errorMessage = error?.body?.message || error?.message || 'Unknown error';
+    }
+
+    get hasRows() {
+        return this.rows.length > 0;
+    }
+
+    get isEmpty() {
+        return this.rows.length === 0 && !this.errorMessage;
+    }
+
+    get hasStockError() {
+        return this.rows.some((row) => row.hasStockIssue);
+    }
+}
