@@ -4,6 +4,8 @@ import { getRecord,deleteRecord } from 'lightning/uiRecordApi';
 import AMOUNT_FIELD from '@salesforce/schema/Opportunity.Amount';
 import getOpportunityProducts from '@salesforce/apex/OpportunityProductController.getOpportunityProducts';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { RefreshEvent } from 'lightning/refresh';
+import LightningConfirm from 'lightning/confirm';
 
 import TABLE_NAME from '@salesforce/label/c.LWC_OppProducts_Table_Name';
 import COL_PRODUCT_NAME from '@salesforce/label/c.OppProducts_Col_ProductName';
@@ -18,6 +20,8 @@ import MSG_STOCK_ERROR from '@salesforce/label/c.OppProducts_Message_stock_error
 import MSG_ZERO_LINE from '@salesforce/label/c.OppProducts_Message_zero_line';
 import TOAST_DELETE_SUCCESS from '@salesforce/label/c.OppProducts_Toast_Delete_Success';
 import TOAST_DELETE_ERROR from '@salesforce/label/c.OppProducts_Toast_Delete_Error';
+import MSG_CONFIRM_DELETE from '@salesforce/label/c.OppProducts_Message_Confirm_Delete';
+import TITLE_CONFIRM_DELETE from '@salesforce/label/c.OppProducts_Ent_te_message_confirmation_delete';
 
 const STOCK_ERROR_CLASS = 'slds-text-color_error slds-text-title_bold';
 
@@ -109,14 +113,23 @@ export default class OpportunityProductTable extends NavigationMixin(LightningEl
     }
 
     async deleteRow(lineId) {
+        const confirmed = await LightningConfirm.open({
+            message: MSG_CONFIRM_DELETE,
+            label: TITLE_CONFIRM_DELETE,
+            theme: 'warning'
+        });
+        if (!confirmed) {
+            return;
+        }
     try {
         await deleteRecord(lineId);
         this.dispatchEvent(
             new ShowToastEvent({
                 title: TOAST_DELETE_SUCCESS,
                 variant: 'success'
-            })
+            })  
         );
+        this.dispatchEvent(new RefreshEvent());
         await this.loadProducts();
     } catch (error) {
         this.dispatchEvent(

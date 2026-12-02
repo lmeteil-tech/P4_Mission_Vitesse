@@ -120,4 +120,20 @@ add.</value>
         <shortDescription>LWC OppProducts – Message ligne deleted</shortDescription>
         <value>Line deleted</value>
     </labels>
+    <labels>
+        <fullName>OppProducts_Ent_te_message_confirmation_delete</fullName>
+        <categories>OppProductsLWC</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>LWC OppProducts – Entête message confirmation suppression</shortDescription>
+        <value>Delete product</value>
+    </labels>
+    <labels>
+        <fullName>OppProducts_Message_Confirm_Delete</fullName>
+        <categories>OppProductsLWC</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>LWC OppProducts – Message confirmation suppression</shortDescription>
+        <value>Are you sure you want to remove this product from your opportunity ?</value>
+    </labels>
 </CustomLabels>
