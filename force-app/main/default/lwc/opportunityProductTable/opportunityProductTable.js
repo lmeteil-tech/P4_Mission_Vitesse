@@ -4,6 +4,7 @@ import { getRecord,deleteRecord } from 'lightning/uiRecordApi';
 import AMOUNT_FIELD from '@salesforce/schema/Opportunity.Amount';
 import getOpportunityProducts from '@salesforce/apex/OpportunityProductController.getOpportunityProducts';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { RefreshEvent } from 'lightning/refresh';
 
 import TABLE_NAME from '@salesforce/label/c.LWC_OppProducts_Table_Name';
 import COL_PRODUCT_NAME from '@salesforce/label/c.OppProducts_Col_ProductName';
@@ -115,8 +116,9 @@ export default class OpportunityProductTable extends NavigationMixin(LightningEl
             new ShowToastEvent({
                 title: TOAST_DELETE_SUCCESS,
                 variant: 'success'
-            })
+            })  
         );
+        this.dispatchEvent(new RefreshEvent());
         await this.loadProducts();
     } catch (error) {
         this.dispatchEvent(
