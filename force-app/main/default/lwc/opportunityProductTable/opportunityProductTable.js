@@ -5,6 +5,7 @@ import AMOUNT_FIELD from '@salesforce/schema/Opportunity.Amount';
 import getOpportunityProducts from '@salesforce/apex/OpportunityProductController.getOpportunityProducts';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { RefreshEvent } from 'lightning/refresh';
+import LightningConfirm from 'lightning/confirm';
 
 import TABLE_NAME from '@salesforce/label/c.LWC_OppProducts_Table_Name';
 import COL_PRODUCT_NAME from '@salesforce/label/c.OppProducts_Col_ProductName';
@@ -110,6 +111,14 @@ export default class OpportunityProductTable extends NavigationMixin(LightningEl
     }
 
     async deleteRow(lineId) {
+        const confirmed = await LightningConfirm.open({
+            message: MSG_CONFIRM_DELETE,
+            label: TITLE_CONFIRM_DELETE,
+            theme: 'warning'
+        });
+        if (!confirmed) {
+            return;
+        }
     try {
         await deleteRecord(lineId);
         this.dispatchEvent(
