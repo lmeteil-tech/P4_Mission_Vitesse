@@ -104,4 +104,20 @@ add.</value>
         <shortDescription>LWC OppProducts – bouton Rafraîchir</shortDescription>
         <value>Refresh</value>
     </labels>
+    <labels>
+        <fullName>OppProducts_Toast_Delete_Error</fullName>
+        <categories>OppProductsLWC</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>LWC OppProducts – Message ligne deleted error</shortDescription>
+        <value>The line could not be deleted</value>
+    </labels>
+    <labels>
+        <fullName>OppProducts_Toast_Delete_Success</fullName>
+        <categories>OppProductsLWC</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>LWC OppProducts – Message ligne deleted</shortDescription>
+        <value>Line deleted</value>
+    </labels>
 </CustomLabels>

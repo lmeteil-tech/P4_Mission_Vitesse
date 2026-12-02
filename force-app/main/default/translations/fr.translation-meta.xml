@@ -50,6 +50,14 @@ Catalogue (Pricebook)
         <name>OppProducts_Message_zero_line</name>
     </customLabels>
     <customLabels>
+        <label>La ligne n&apos;a pas pu être supprimée</label>
+        <name>OppProducts_Toast_Delete_Error</name>
+    </customLabels>
+    <customLabels>
+        <label>Ligne supprimée</label>
+        <name>OppProducts_Toast_Delete_Success</name>
+    </customLabels>
+    <customLabels>
         <label>Supprimer</label>
         <name>OppProducts_bouton_Delete</name>
     </customLabels>
