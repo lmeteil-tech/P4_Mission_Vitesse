@@ -20,6 +20,8 @@ import MSG_STOCK_ERROR from '@salesforce/label/c.OppProducts_Message_stock_error
 import MSG_ZERO_LINE from '@salesforce/label/c.OppProducts_Message_zero_line';
 import TOAST_DELETE_SUCCESS from '@salesforce/label/c.OppProducts_Toast_Delete_Success';
 import TOAST_DELETE_ERROR from '@salesforce/label/c.OppProducts_Toast_Delete_Error';
+import MSG_CONFIRM_DELETE from '@salesforce/label/c.OppProducts_Message_Confirm_Delete';
+import TITLE_CONFIRM_DELETE from '@salesforce/label/c.OppProducts_Ent_te_message_confirmation_delete';
 
 const STOCK_ERROR_CLASS = 'slds-text-color_error slds-text-title_bold';
 
