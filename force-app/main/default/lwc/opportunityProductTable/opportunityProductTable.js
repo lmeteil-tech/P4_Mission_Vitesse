@@ -1,8 +1,9 @@
 import { LightningElement, api, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
-import { getRecord } from 'lightning/uiRecordApi';
+import { getRecord,deleteRecord } from 'lightning/uiRecordApi';
 import AMOUNT_FIELD from '@salesforce/schema/Opportunity.Amount';
 import getOpportunityProducts from '@salesforce/apex/OpportunityProductController.getOpportunityProducts';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 import TABLE_NAME from '@salesforce/label/c.LWC_OppProducts_Table_Name';
 import COL_PRODUCT_NAME from '@salesforce/label/c.OppProducts_Col_ProductName';
@@ -12,8 +13,11 @@ import COL_UNIT_PRICE from '@salesforce/label/c.OppProducts_Col_UnitPrice';
 import COL_TOTAL_PRICE from '@salesforce/label/c.OppProducts_Col_TotalPrice';
 import BTN_SEE_PRODUCT from '@salesforce/label/c.OppProducts_Bouton_See_Product';
 import BTN_REFRESH from '@salesforce/label/c.OppProducts_bouton_Refresh';
+import BTN_DELETE from '@salesforce/label/c.OppProducts_bouton_Delete';
 import MSG_STOCK_ERROR from '@salesforce/label/c.OppProducts_Message_stock_error';
 import MSG_ZERO_LINE from '@salesforce/label/c.OppProducts_Message_zero_line';
+import TOAST_DELETE_SUCCESS from '@salesforce/label/c.OppProducts_Toast_Delete_Success';
+import TOAST_DELETE_ERROR from '@salesforce/label/c.OppProducts_Toast_Delete_Error';
 
 const STOCK_ERROR_CLASS = 'slds-text-color_error slds-text-title_bold';
 
@@ -33,13 +37,24 @@ const COLUMNS = [
         type: 'number',
         cellAttributes: { class: { fieldName: 'stockClass' } }
     },
-
     {
+        label: BTN_DELETE,
+        type: 'button-icon',
+        typeAttributes: {
+            iconName: 'utility:delete',
+            alternativeText: BTN_DELETE,
+            name: 'deleteLine',
+        }
+        
+    },
+    {
+        label: BTN_SEE_PRODUCT,
         type: 'button',
         typeAttributes: {
+            iconName: 'utility:preview',
             label: BTN_SEE_PRODUCT,
             name: 'seeProduct',
-            variant: 'neutral'
+            variant: 'brand'
         }
     }
 ];
@@ -54,7 +69,8 @@ export default class OpportunityProductTable extends NavigationMixin(LightningEl
     labels = {
         tableName: TABLE_NAME,
         stockError: MSG_STOCK_ERROR,
-        zeroLine: MSG_ZERO_LINE
+        zeroLine: MSG_ZERO_LINE,
+        refresh:BTN_REFRESH
     };
 
     // Le champ Amount est recalculé quand une ligne de produit change :
@@ -92,16 +108,42 @@ export default class OpportunityProductTable extends NavigationMixin(LightningEl
         }
     }
 
+    async deleteRow(lineId) {
+    try {
+        await deleteRecord(lineId);
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title: TOAST_DELETE_SUCCESS,
+                variant: 'success'
+            })
+        );
+        await this.loadProducts();
+    } catch (error) {
+        this.dispatchEvent(
+            new ShowToastEvent({
+                title: TOAST_DELETE_ERROR,
+                message: error?.body?.message || error?.message || '',
+                variant: 'error'
+            })
+        );
+    }
+}
     handleRowAction(event) {
-        if (event.detail.action.name === 'seeProduct') {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__recordPage',
-                attributes: {
-                    recordId: event.detail.row.productId,
+        const actionName = event.detail.action.name;
+        const row = event.detail.row;   
+        switch(actionName) {
+            case 'deleteLine':
+                this.deleteRow(row.id);
+                break;
+            case 'seeProduct':
+                this[NavigationMixin.Navigate]({
+                    type: 'standard__recordPage',
+                    attributes: {
+                    recordId: row.productId,
                     objectApiName: 'Product2',
-                    actionName: 'view'
-                }
-            });
+                    actionName: 'view'}
+                });
+            break;
         }
     }
 
