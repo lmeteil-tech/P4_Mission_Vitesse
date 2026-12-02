@@ -11,6 +11,7 @@ import COL_QUANTITY_STOCK from '@salesforce/label/c.OppProducts_Col_QuantityStoc
 import COL_UNIT_PRICE from '@salesforce/label/c.OppProducts_Col_UnitPrice';
 import COL_TOTAL_PRICE from '@salesforce/label/c.OppProducts_Col_TotalPrice';
 import BTN_SEE_PRODUCT from '@salesforce/label/c.OppProducts_Bouton_See_Product';
+import BTN_REFRESH from '@salesforce/label/c.OppProducts_bouton_Refresh';
 import MSG_STOCK_ERROR from '@salesforce/label/c.OppProducts_Message_stock_error';
 import MSG_ZERO_LINE from '@salesforce/label/c.OppProducts_Message_zero_line';
 
@@ -24,14 +25,15 @@ const COLUMNS = [
         type: 'number',
         cellAttributes: { class: { fieldName: 'stockClass' } }
     },
+    { label: COL_UNIT_PRICE, fieldName: 'unitPrice', type: 'currency' },
+    { label: COL_TOTAL_PRICE, fieldName: 'totalPrice', type: 'currency' },
     {
         label: COL_QUANTITY_STOCK,
         fieldName: 'quantityInStock',
         type: 'number',
         cellAttributes: { class: { fieldName: 'stockClass' } }
     },
-    { label: COL_UNIT_PRICE, fieldName: 'unitPrice', type: 'currency' },
-    { label: COL_TOTAL_PRICE, fieldName: 'totalPrice', type: 'currency' },
+
     {
         type: 'button',
         typeAttributes: {
@@ -70,7 +72,7 @@ export default class OpportunityProductTable extends NavigationMixin(LightningEl
         try {
             const lines = await getOpportunityProducts({ opportunityId: this.recordId });
             this.rows = lines.map((line) => {
-                const quantityInStock = line.Product2?.QuantityInStock__c;
+                const quantityInStock = line.Product2?.QuantityInStock__c ?? 0;
                 const hasStockIssue = line.Quantity > quantityInStock;
                 return {
                     id: line.Id,
@@ -101,6 +103,10 @@ export default class OpportunityProductTable extends NavigationMixin(LightningEl
                 }
             });
         }
+    }
+
+    handleRefresh(){
+        this.loadProducts();
     }
 
     handleError(error) {

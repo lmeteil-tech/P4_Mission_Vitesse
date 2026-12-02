@@ -1,5 +1,12 @@
 <template>
     <lightning-card title={labels.tableName}>
+        <lightning-button-icon
+            slot="actions"
+            icon-name="utility:refresh"
+            alternative-text={labels.refresh}
+            title={labels.refresh}
+            onclick={handleRefresh}>
+        </lightning-button-icon>
         <div class="slds-p-horizontal_medium">
             <template lwc:if={errorMessage}>
                 <p class="slds-text-color_error slds-m-bottom_small">{errorMessage}</p>

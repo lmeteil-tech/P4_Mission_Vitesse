@@ -53,4 +53,8 @@ Catalogue (Pricebook)
         <label>Supprimer</label>
         <name>OppProducts_bouton_Delete</name>
     </customLabels>
+    <customLabels>
+        <label>Rafraîchir</label>
+        <name>OppProducts_bouton_Refresh</name>
+    </customLabels>
 </Translations>
