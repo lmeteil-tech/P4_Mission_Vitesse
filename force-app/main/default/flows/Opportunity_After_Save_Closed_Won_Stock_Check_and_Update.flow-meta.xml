@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <description>Recense les produits à mettre à jour, les valeurs de stock recalculés à mettre à jour, et la collection de records à update</description>
+        <name>Assignement_Stock_Products</name>
+        <label>Assigne produit et stock</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varProduct.Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>boucle_produits.Product2Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varProduct.QuantityInStock__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>FormuleNewStock</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>colProductsToUpdate</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>varProduct</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>boucle_produits</targetReference>
+        </connector>
+    </assignments>
+    <customErrors>
+        <description>Affiche le message d&apos;erreur et stoppe la sauvegarde de l&apos;enregistrement</description>
+        <name>Message_erreur_stock</name>
+        <label>Message erreur stock</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>{!$Label.OppProducts_Message_stock_error}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>Stock_suffisant_ou_pas</name>
+        <label>Stock suffisant ou pas</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Message_erreur_stock</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Stock insuffisant</defaultConnectorLabel>
+        <rules>
+            <name>stock_suffisant</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Check_stock_Produit_insuffisant</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>All_Opportunity_Products</targetReference>
+            </connector>
+            <label>Stock suffisant</label>
+        </rules>
+    </decisions>
+    <description>Met à jour le stock de chaque produit d&apos;une opportunité après le passage en gagné, avec contrôle et annulation si un stock est insuffisant pour un des produits de l&apos;opp</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Calcule le nouveau stock à renseigner sur le produit</description>
+        <name>FormuleNewStock</name>
+        <dataType>Number</dataType>
+        <expression>BLANKVALUE({!boucle_produits.Product2.QuantityInStock__c}, 0) - {!boucle_produits.Quantity}</expression>
+        <scale>0</scale>
+    </formulas>
+    <interviewLabel>Opportunity - After Save - Closed Won Stock Check and Update {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Opportunity - After Save - Closed Won Stock Check and Update</label>
+    <loops>
+        <description>boucle sur les produits devant avoir la quantité en stock mise à jour</description>
+        <name>boucle_produits</name>
+        <label>boucle sur les produits</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>All_Opportunity_Products</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Assignement_Stock_Products</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Update_Products_QuantityInStock</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Récupère toutes les lignes de l&apos;opportunité pour décrémenter le stock des produits</description>
+        <name>All_Opportunity_Products</name>
+        <label>All Opportunity Products</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>boucle_produits</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OpportunityId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>OpportunityLineItem</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>va checker le champ &apos;Stock_insuffisant&apos; pour conditionner sortie du flow avec message en cas de true d&apos;un des produits d&apos;opp ou  bien MAJ des pdts si aucune à true</description>
+        <name>Check_stock_Produit_insuffisant</name>
+        <label>Check Stock Produit insuffisant</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Stock_suffisant_ou_pas</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Insufficient_Stock__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>OpportunityLineItem</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <description>met à jour le champ QuantityInStock des produits de l&apos;opp</description>
+        <name>Update_Products_QuantityInStock</name>
+        <label>Met à jour les produits</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputReference>colProductsToUpdate</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_stock_Produit_insuffisant</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>StageName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Closed Won</stringValue>
+            </value>
+        </filters>
+        <object>Opportunity</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>liste des produits à mettre à jour</description>
+        <name>colProductsToUpdate</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Product2</objectType>
+    </variables>
+    <variables>
+        <description>produit à traiter à chaque boucle du loop</description>
+        <name>varProduct</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Product2</objectType>
+    </variables>
+</Flow>

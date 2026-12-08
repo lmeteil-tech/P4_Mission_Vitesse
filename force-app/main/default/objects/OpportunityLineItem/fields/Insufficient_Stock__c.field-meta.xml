@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Insufficient_Stock__c</fullName>
+    <description>Marque le champ Stock insuffisant selon calcul du stock disponible moins quantité sur l&apos;opp</description>
+    <externalId>false</externalId>
+    <formula>BLANKVALUE( PricebookEntry.Product2.QuantityInStock__c , 0) &lt; Quantity</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Stock insuffisant</label>
+    <type>Checkbox</type>
+</CustomField>
