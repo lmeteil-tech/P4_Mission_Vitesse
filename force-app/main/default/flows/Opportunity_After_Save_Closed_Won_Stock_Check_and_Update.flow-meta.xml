@@ -39,7 +39,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <customErrorMessages>
-            <errorMessage>{!$Label.OppProducts_Message_stock_error}</errorMessage>
+            <errorMessage>{!$Label.Flow_OppProducts_erreur_quantit_stock}</errorMessage>
             <isFieldError>false</isFieldError>
         </customErrorMessages>
     </customErrors>
