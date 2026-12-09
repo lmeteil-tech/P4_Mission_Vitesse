@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Autorise l&apos;affichage du bouton &apos;Voir produit&apos; dans le LWC Opportunity Products</description>
+    <isLicensed>false</isLicensed>
+    <label>See Product From Opportunity</label>
+</CustomPermission>

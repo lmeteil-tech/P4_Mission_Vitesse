@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>See_Product_From_Opportunity</name>
+    </customPermissions>
+    <description>octroie la custom permission &quot;See Product From Opportunity&quot; permettant de voir le bouton &apos;Voir produit&apos; sur le lwc Opportunity Products</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Opportunity Products Admin</label>
+</PermissionSet>
