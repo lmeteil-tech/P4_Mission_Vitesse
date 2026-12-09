@@ -22,6 +22,7 @@ import TOAST_DELETE_SUCCESS from '@salesforce/label/c.OppProducts_Toast_Delete_S
 import TOAST_DELETE_ERROR from '@salesforce/label/c.OppProducts_Toast_Delete_Error';
 import MSG_CONFIRM_DELETE from '@salesforce/label/c.OppProducts_Message_Confirm_Delete';
 import TITLE_CONFIRM_DELETE from '@salesforce/label/c.OppProducts_Ent_te_message_confirmation_delete';
+import HAS_SEE_PRODUCT from '@salesforce/customPermission/See_Product_From_Opportunity';
 
 const STOCK_ERROR_CLASS = 'slds-text-color_error slds-text-title_bold';
 
@@ -66,7 +67,6 @@ const COLUMNS = [
 export default class OpportunityProductTable extends NavigationMixin(LightningElement) {
     @api recordId;
 
-    columns = COLUMNS;
     rows = [];
     errorMessage;
 
@@ -169,6 +169,13 @@ export default class OpportunityProductTable extends NavigationMixin(LightningEl
         this.errorMessage = error?.body?.message || error?.message || 'Unknown error';
     }
 
+    get columns() {
+    if (HAS_SEE_PRODUCT) {
+        return COLUMNS;
+    }
+    return COLUMNS.filter((column) => column.typeAttributes?.name !== 'seeProduct');
+    }
+    
     get hasRows() {
         return this.rows.length > 0;
     }
