@@ -5,6 +5,10 @@
         <name>Flow_OppProducts_erreur_quantit_stock</name>
     </customLabels>
     <customLabels>
+        <label><!-- Flow_OppProducts_erreur_quantit_stock_FR --></label>
+        <name>Flow_OppProducts_erreur_quantit_stock_FR</name>
+    </customLabels>
+    <customLabels>
         <label>Opportunité produits</label>
         <name>LWC_OppProducts_Table_Name</name>
     </customLabels>
@@ -73,4 +77,12 @@ Catalogue (Pricebook)
         <label>Rafraîchir</label>
         <name>OppProducts_bouton_Refresh</name>
     </customLabels>
+    <flowDefinitions>
+        <flows>
+            <customErrorMessages>
+                <developerName>Message_erreur_stock</developerName>
+            </customErrorMessages>
+        </flows>
+        <fullName>Opportunity_After_Save_Closed_Won_Stock_Check_and_Update</fullName>
+    </flowDefinitions>
 </Translations>

@@ -136,4 +136,12 @@ add.</value>
         <shortDescription>LWC OppProducts – Message confirmation suppression</shortDescription>
         <value>Are you sure you want to remove this product from your opportunity ?</value>
     </labels>
+    <labels>
+        <fullName>Flow_OppProducts_erreur_quantit_stock_FR</fullName>
+        <categories>OppProductsFLW</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>Flow_OppProducts_erreur_quantit_stock_FR</shortDescription>
+        <value>Votre opportunité ne peut pas être mise à jour car vous avez un souci de quantité sur vos lignes</value>
+    </labels>
 </CustomLabels>

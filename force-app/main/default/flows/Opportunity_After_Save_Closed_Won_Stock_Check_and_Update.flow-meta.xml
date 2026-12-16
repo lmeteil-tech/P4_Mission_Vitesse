@@ -39,7 +39,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <customErrorMessages>
-            <errorMessage>{!$Label.Flow_OppProducts_erreur_quantit_stock}</errorMessage>
+            <errorMessage>{!fxErrorMessage}</errorMessage>
             <isFieldError>false</isFieldError>
         </customErrorMessages>
     </customErrors>
@@ -56,7 +56,7 @@
             <name>stock_suffisant</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>Check_stock_Produit_insuffisant</leftValueReference>
+                <leftValueReference>Check_stock_Produit_Insuffisant</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
@@ -68,7 +68,8 @@
             <label>Stock suffisant</label>
         </rules>
     </decisions>
-    <description>Met à jour le stock de chaque produit d&apos;une opportunité après le passage en gagné, avec contrôle et annulation si un stock est insuffisant pour un des produits de l&apos;opp</description>
+    <description>Met à jour le stock de chaque produit d&apos;une opportunité après le passage en gagné, avec contrôle et annulation si un stock est insuffisant pour un des produits de l&apos;opp.
+V4 correction du message d&apos;erreur en FR (limite custom label)</description>
     <environments>Default</environments>
     <formulas>
         <description>Calcule le nouveau stock à renseigner sur le produit</description>
@@ -76,6 +77,12 @@
         <dataType>Number</dataType>
         <expression>BLANKVALUE({!boucle_produits.Product2.QuantityInStock__c}, 0) - {!boucle_produits.Quantity}</expression>
         <scale>0</scale>
+    </formulas>
+    <formulas>
+        <description>Récupère le custom Label du message d&apos;erreur selon la langue de l&apos;utilisateur connecté</description>
+        <name>fxErrorMessage</name>
+        <dataType>String</dataType>
+        <expression>IF(ISPICKVAL({!$User.LanguageLocaleKey}, &quot;fr&quot;), {!$Label.Flow_OppProducts_erreur_quantit_stock_FR}, {!$Label.Flow_OppProducts_erreur_quantit_stock})</expression>
     </formulas>
     <interviewLabel>Opportunity - After Save - Closed Won Stock Check and Update {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Opportunity - After Save - Closed Won Stock Check and Update</label>
@@ -137,7 +144,7 @@
     </recordLookups>
     <recordLookups>
         <description>va checker le champ &apos;Stock_insuffisant&apos; pour conditionner sortie du flow avec message en cas de true d&apos;un des produits d&apos;opp ou  bien MAJ des pdts si aucune à true</description>
-        <name>Check_stock_Produit_insuffisant</name>
+        <name>Check_stock_Produit_Insuffisant</name>
         <label>Check Stock Produit insuffisant</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
@@ -169,7 +176,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Check_stock_Produit_insuffisant</targetReference>
+            <targetReference>Check_stock_Produit_Insuffisant</targetReference>
         </connector>
         <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
         <filterLogic>and</filterLogic>
